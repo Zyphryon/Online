@@ -1,7 +1,6 @@
 # Zyphryon Online
 
-Online services for games built on the [Zyphryon Engine](https://github.com/Zyphryon/Engine). Steam is the only
-service so far. No call blocks: you ask, and the answer arrives on a later `Poll`.
+Online services for games built on the [Zyphryon Engine](https://github.com/Zyphryon/Engine).
 
 [Setup](#setup) · [Session](#session) · [Events](#events) · [Game server](#game-server) · [Addresses](#addresses) ·
 [Steam runtime](#steam-runtime)
