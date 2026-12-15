@@ -24,6 +24,7 @@ namespace ZyPlugin::Online::Steam
     struct ISteamApps;
     struct ISteamFriends;
     struct ISteamGameServer;
+    struct ISteamGameServerStats;
     struct ISteamInventory;
     struct ISteamMatchmaking;
     struct ISteamNetworkingMessages;
@@ -744,6 +745,32 @@ namespace ZyPlugin::Online::Steam
 
         /// The currency the prices are in, as three letters and a terminator.
         Array<Char, 4> Currency;
+    };
+
+    /// \brief Mirrors `GSStatsReceived_t`, which says a guest's statistics are there for the server to read.
+    struct GSStatsReceived final
+    {
+        /// The number the runtime knows the callback by.
+        static constexpr SInt32 kCallback = 1800;
+
+        /// The outcome of the request.
+        Result     Code   = Result::Success;
+
+        /// The guest the statistics belong to.
+        Identifier Player;
+    };
+
+    /// \brief Mirrors `GSStatsStored_t`, which says whether the service kept the statistics a server sent.
+    struct GSStatsStored final
+    {
+        /// The number the runtime knows the callback by.
+        static constexpr SInt32 kCallback = 1801;
+
+        /// The outcome of the request.
+        Result     Code   = Result::Success;
+
+        /// The guest the statistics belong to.
+        Identifier Player;
     };
 
     /// \brief Mirrors `SteamItemDetails_t`, which holds one stack read from a result of the inventory.

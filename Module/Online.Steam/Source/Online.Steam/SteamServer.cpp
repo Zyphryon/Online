@@ -27,7 +27,8 @@ namespace ZyPlugin::Online::Steam
           mListener   { Listener },
           mDispatcher { SteamGameServer_GetHSteamPipe() },
           mServer     { SteamAPI_SteamGameServer_v015() },
-          mRelay      { mDispatcher, true, Listener }
+          mRelay      { mDispatcher, true, Listener },
+          mReferee    { mDispatcher }
     {
         mDispatcher.Listen<ValidateAuthTicketResponse, & Server::OnVerdict>(this);
         mDispatcher.Listen<ServerConnectFailure, & Server::OnFailure>(this);
@@ -92,6 +93,14 @@ namespace ZyPlugin::Online::Steam
     Ref<Online::Relay> Server::GetRelay()
     {
         return mRelay;
+    }
+
+    // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+    // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+
+    Ref<Online::Referee> Server::GetReferee()
+    {
+        return mReferee;
     }
 
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-

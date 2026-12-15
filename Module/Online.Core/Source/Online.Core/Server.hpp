@@ -12,6 +12,7 @@
 // [  HEADER  ]
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
+#include "Referee.hpp"
 #include "Relay.hpp"
 
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
@@ -57,6 +58,11 @@ namespace ZyPlugin::Online
         ///
         /// \return The relay, which lives as long as the server.
         virtual Ref<Relay> GetRelay() = 0;
+
+        /// \brief Gets the achievements and statistics of the server's guests.
+        ///
+        /// \return The referee, which lives as long as the server.
+        virtual Ref<Referee> GetReferee() = 0;
 
         /// \brief Checks whether an admitted guest owns content.
         ///

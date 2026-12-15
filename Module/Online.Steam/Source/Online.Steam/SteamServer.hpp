@@ -13,6 +13,7 @@
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
 #include "SteamLoader.hpp"
+#include "SteamReferee.hpp"
 #include "SteamRelay.hpp"
 #include <Online.Core/Server.hpp>
 
@@ -54,6 +55,9 @@ namespace ZyPlugin::Online::Steam
         /// \see ZyPlugin::Online::Server::GetRelay()
         Ref<Online::Relay> GetRelay() override;
 
+        /// \see ZyPlugin::Online::Server::GetReferee()
+        Ref<Online::Referee> GetReferee() override;
+
         /// \see ZyPlugin::Online::Server::Owns(Player, UInt32)
         Bool Owns(Player Guest, UInt32 Content) const override;
 
@@ -79,6 +83,7 @@ namespace ZyPlugin::Online::Steam
             "SteamUtils011\0"
             "SteamNetworkingUtils004\0"
             "SteamGameServer015\0"
+            "SteamGameServerStats001\0"
             "SteamNetworkingSockets013\0"
             "SteamNetworkingMessages002\0";
 
@@ -145,5 +150,6 @@ namespace ZyPlugin::Online::Steam
         Dispatcher            mDispatcher;
         Ptr<ISteamGameServer> mServer;
         Relay                 mRelay;
+        Referee               mReferee;
     };
 }

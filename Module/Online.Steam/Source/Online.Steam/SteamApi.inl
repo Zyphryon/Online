@@ -38,6 +38,7 @@ ZY_STEAM(Ptr<ISteamGameServer>,         SteamAPI_SteamGameServer_v015,          
 ZY_STEAM(Ptr<ISteamNetworkingMessages>, SteamAPI_SteamNetworkingMessages_SteamAPI_v002,           ())
 ZY_STEAM(Ptr<ISteamNetworkingMessages>, SteamAPI_SteamGameServerNetworkingMessages_SteamAPI_v002, ())
 ZY_STEAM(Ptr<ISteamInventory>,          SteamAPI_SteamInventory_v003,                             ())
+ZY_STEAM(Ptr<ISteamGameServerStats>,    SteamAPI_SteamGameServerStats_v001,                       ())
 
 ZY_STEAM_METHOD(Bool,   ISteamUser, BLoggedOn,              (Ptr<ISteamUser>))
 ZY_STEAM_METHOD(UInt64, ISteamUser, GetSteamID,             (Ptr<ISteamUser>))
@@ -215,6 +216,16 @@ ZY_STEAM(Bool,   SteamAPI_ISteamGameServer_WasRestartRequested,  (Ptr<ISteamGame
 ZY_STEAM(SInt32, SteamAPI_ISteamGameServer_BeginAuthSession,     (Ptr<ISteamGameServer>, ConstPtr<void>, SInt32, UInt64))
 ZY_STEAM(void,   SteamAPI_ISteamGameServer_EndAuthSession,       (Ptr<ISteamGameServer>, UInt64))
 ZY_STEAM(SInt32, SteamAPI_ISteamGameServer_UserHasLicenseForApp, (Ptr<ISteamGameServer>, UInt64, UInt32))
+
+ZY_STEAM(UInt64, SteamAPI_ISteamGameServerStats_RequestUserStats,     (Ptr<ISteamGameServerStats>, UInt64))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_GetUserStatInt32,     (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>, Ptr<SInt32>))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_GetUserStatFloat,     (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>, Ptr<Real32>))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_GetUserAchievement,   (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>, Ptr<Bool>))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_SetUserStatInt32,     (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>, SInt32))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_SetUserStatFloat,     (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>, Real32))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_SetUserAchievement,   (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>))
+ZY_STEAM(Bool,   SteamAPI_ISteamGameServerStats_ClearUserAchievement, (Ptr<ISteamGameServerStats>, UInt64, ConstPtr<Char>))
+ZY_STEAM(UInt64, SteamAPI_ISteamGameServerStats_StoreUserStats,       (Ptr<ISteamGameServerStats>, UInt64))
 
 ZY_STEAM_METHOD(Result, ISteamNetworkingMessages, SendMessageToUser,        (Ptr<ISteamNetworkingMessages>, ConstPtr<NetworkingIdentity>, ConstPtr<void>, UInt32, SInt32, SInt32))
 ZY_STEAM_METHOD(SInt32, ISteamNetworkingMessages, ReceiveMessagesOnChannel, (Ptr<ISteamNetworkingMessages>, SInt32, Ptr<Ptr<NetworkingMessage>>, SInt32))

@@ -104,6 +104,12 @@ Host->GetRelay().Listen(0);
 // A guest sends the ticket its passport issued for the server. Handler::OnVerdict tells the outcome.
 Host->Admit(Guest, Proof);
 
+// A guest trusted a few seconds ago has achievements and statistics the server reads and changes.
+Host->GetReferee().Load(Guest, Referee::Reply([](Bool There) 
+{ 
+
+}));
+
 // Once a frame.
 Host->Poll();
 ```
