@@ -43,6 +43,8 @@ namespace ZyPlugin::Online::Steam
         mDispatcher.Listen<ServersConnected, & Service::OnConnect>(this);
         mDispatcher.Listen<ServersDisconnected, & Service::OnDisconnect>(this);
         mDispatcher.Listen<Shutdown, & Service::OnQuit>(this);
+
+        SteamAPI_InitFilterText(mUtils, 0);
     }
 
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
@@ -108,6 +110,22 @@ namespace ZyPlugin::Online::Steam
     Bool Service::IsOnline() const
     {
         return SteamAPI_BLoggedOn(mUser);
+    }
+
+    // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+    // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+
+    Str Service::Filter(Writing Kind, Player Author, Text Words) const
+    {
+        const Str      Input(Words);
+        const UInt32   Size = static_cast<UInt32>(Input.GetSize() + 1);
+        Sequence<Char> Output;
+
+        Output.Resize(Size);
+
+        // The runtime numbers the kinds from 1, and writes the text out even when it masks none of it.
+        SteamAPI_FilterText(mUtils, static_cast<SInt32>(Kind) + 1, Author, Input.GetData(), Output.GetData(), Size);
+        return StrConvert(Output.GetData());
     }
 
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-

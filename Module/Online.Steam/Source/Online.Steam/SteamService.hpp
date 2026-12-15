@@ -65,6 +65,9 @@ namespace ZyPlugin::Online::Steam
         /// \see ZyPlugin::Online::Service::IsOnline()
         Bool IsOnline() const override;
 
+        /// \see ZyPlugin::Online::Service::Filter(Writing, Player, Text)
+        Str Filter(Writing Kind, Player Author, Text Words) const override;
+
         /// \see ZyPlugin::Online::Service::GetCatalog()
         Ref<Online::Catalog> GetCatalog() override;
 

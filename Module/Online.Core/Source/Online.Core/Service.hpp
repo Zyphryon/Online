@@ -33,6 +33,16 @@ namespace ZyPlugin::Online
     {
     public:
 
+        /// \brief Enumerates the kinds of text a player writes, which decide how much of it the service masks.
+        enum class Writing : UInt8
+        {
+            Content, ///< Belongs to the game, such as the name of a level, and loses only what the law asks.
+            Chat,    ///< Was said by one player to others.
+            Name,    ///< Names a player, a character or an item.
+        };
+
+    public:
+
         /// \brief Closes the session, dropping the answers nobody polled for.
         virtual ~Service() = default;
 
@@ -68,6 +78,14 @@ namespace ZyPlugin::Online
         ///
         /// \return `true` while the service answers, `false` while the player is offline.
         virtual Bool IsOnline() const = 0;
+
+        /// \brief Masks what the service and the player's own settings want kept out of a text.
+        ///
+        /// \param Kind   The kind of text, which decides how much of it is masked.
+        /// \param Author The player that wrote the text, whom the player's settings may trust more than a stranger.
+        /// \param Words  The text to filter.
+        /// \return The text with what was kept out masked, or as it was when the service filters nothing.
+        virtual Str Filter(Writing Kind, Player Author, Text Words) const = 0;
 
         /// \brief Gets what of the application the player owns.
         ///

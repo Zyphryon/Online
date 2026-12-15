@@ -69,6 +69,8 @@ ZY_STEAM_METHOD(UInt32, ISteamUtils, GetServerRealTime, (Ptr<ISteamUtils>))
 ZY_STEAM_METHOD(Bool,   ISteamUtils, GetImageSize,      (Ptr<ISteamUtils>, SInt32, Ptr<UInt32>, Ptr<UInt32>))
 ZY_STEAM_METHOD(Bool,   ISteamUtils, GetImageRGBA,      (Ptr<ISteamUtils>, SInt32, Ptr<Byte>, SInt32))
 ZY_STEAM_METHOD(UInt32, ISteamUtils, GetAppID,          (Ptr<ISteamUtils>))
+ZY_STEAM_METHOD(Bool,   ISteamUtils, InitFilterText,    (Ptr<ISteamUtils>, UInt32))
+ZY_STEAM_METHOD(SInt32, ISteamUtils, FilterText,        (Ptr<ISteamUtils>, SInt32, UInt64, ConstPtr<Char>, Ptr<Char>, UInt32))
 
 ZY_STEAM_METHOD(ConstPtr<Char>, ISteamApps, GetCurrentGameLanguage, (Ptr<ISteamApps>))
 ZY_STEAM_METHOD(Bool,           ISteamApps, BIsSubscribedApp,       (Ptr<ISteamApps>, UInt32))
