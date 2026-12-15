@@ -206,7 +206,7 @@ namespace ZyPlugin::Online::Steam
 
             const Bool Tradable = (Detail.Flags & kBound) == 0;
             const Bool Gone     = (Detail.Flags & kRemoved) != 0;
-            Stacks.Append(Item(Detail.Instance, Detail.Definition, Detail.Quantity, Tradable, Gone));
+            Stacks.Append(Detail.Instance, Detail.Definition, Detail.Quantity, Tradable, Gone);
         }
 
         if (Listed Callback; mPending.Extract(Event.Handle, Callback))
