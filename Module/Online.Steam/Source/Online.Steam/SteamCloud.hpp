@@ -29,18 +29,18 @@ namespace ZyPlugin::Online::Steam
 
         /// \brief Constructs the cloud of the player the runtime was opened for.
         ///
-        /// \param Events   The dispatcher that tells of files the service changed.
+        /// \param Events   The dispatcher that brings the answers of the service.
         /// \param Listener The handler told of files the service changed.
         Cloud(Ref<Dispatcher> Events, ConstRetainer<Handler> Listener);
 
         /// \see ZyPlugin::Online::Cloud::IsEnabled()
         Bool IsEnabled() const override;
 
-        /// \see ZyPlugin::Online::Cloud::Write(Text, ConstSpan<Byte>)
-        Bool Write(Text Name, ConstSpan<Byte> Content) override;
+        /// \see ZyPlugin::Online::Cloud::Write(Text, ConstSpan<Byte>, AnyRef<Reply>)
+        void Write(Text Name, ConstSpan<Byte> Content, AnyRef<Reply> Callback) override;
 
-        /// \see ZyPlugin::Online::Cloud::Read(Text, Ref<Sequence<Byte>>)
-        Bool Read(Text Name, Ref<Sequence<Byte>> Content) const override;
+        /// \see ZyPlugin::Online::Cloud::Read(Text, AnyRef<Loaded>)
+        void Read(Text Name, AnyRef<Loaded> Callback) override;
 
         /// \see ZyPlugin::Online::Cloud::Delete(Text)
         Bool Delete(Text Name) override;
@@ -81,9 +81,12 @@ namespace ZyPlugin::Online::Steam
         // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
         // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
+        Ref<Dispatcher>          mDispatcher;
         Ptr<ISteamRemoteStorage> mStorage;
         Retainer<Handler>        mListener;
         Sequence<File>           mFiles;
         Sequence<Change>         mChanges;
+        UInt32                   mWrites;
+        Bool                     mEnding;
     };
 }

@@ -25,6 +25,12 @@ namespace ZyPlugin::Online
     {
     public:
 
+        /// \brief The function told whether the service wrote a file, on the thread that polls the service.
+        using Reply  = Delegate<void(Bool)>;
+
+        /// \brief The function handed the bytes of a file, which live until it returns and are none without a file.
+        using Loaded = Delegate<void(ConstSpan<Byte>)>;
+
         /// \brief Represents one file the service keeps.
         struct File final
         {
@@ -58,19 +64,18 @@ namespace ZyPlugin::Online
         /// \return `true` when files are carried, `false` when the player or the application turned that off.
         virtual Bool IsEnabled() const = 0;
 
-        /// \brief Writes a file whole, replacing what it held.
+        /// \brief Writes a file whole, replacing what it held, while the game carries on.
         ///
-        /// \param Name    The name of the file, which may hold folders parted by `/`.
-        /// \param Content The bytes the file holds afterwards.
-        /// \return `true` when the file was written, `false` when it would not fit or the name is refused.
-        virtual Bool Write(Text Name, ConstSpan<Byte> Content) = 0;
+        /// \param Name     The name of the file, which may hold folders parted by `/`.
+        /// \param Content  The bytes the file holds afterwards, which are copied before the call returns.
+        /// \param Callback The function told on a later poll whether the file was written, or nothing to drop it.
+        virtual void Write(Text Name, ConstSpan<Byte> Content, AnyRef<Reply> Callback) = 0;
 
-        /// \brief Reads a file whole.
+        /// \brief Reads a file whole, while the game carries on.
         ///
-        /// \param Name    The name of the file.
-        /// \param Content Receives the bytes of the file, replacing what it held.
-        /// \return `true` when the file was read, `false` when the service keeps none by the name.
-        virtual Bool Read(Text Name, Ref<Sequence<Byte>> Content) const = 0;
+        /// \param Name     The name of the file.
+        /// \param Callback The function handed the bytes on a later poll, or none when the service keeps no such file.
+        virtual void Read(Text Name, AnyRef<Loaded> Callback) = 0;
 
         /// \brief Deletes a file from this machine and every other.
         ///
@@ -102,7 +107,7 @@ namespace ZyPlugin::Online
         /// \brief Begins a group of writes and deletes the service carries whole or not at all.
         virtual void Begin() = 0;
 
-        /// \brief Ends the group of writes and deletes begun last.
+        /// \brief Ends the group of writes and deletes begun last, once every write made in it has landed.
         virtual void End() = 0;
 
         /// \brief Gets the files the service changed on this machine since the last call.

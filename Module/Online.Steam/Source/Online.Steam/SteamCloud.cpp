@@ -22,8 +22,11 @@ namespace ZyPlugin::Online::Steam
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
     Cloud::Cloud(Ref<Dispatcher> Events, ConstRetainer<Handler> Listener)
-        : mStorage  { SteamAPI_SteamRemoteStorage_v016() },
-          mListener { Listener }
+        : mDispatcher { Events },
+          mStorage    { SteamAPI_SteamRemoteStorage_v016() },
+          mListener   { Listener },
+          mWrites     { 0 },
+          mEnding     { false }
     {
         Events.Listen<RemoteStorageLocalFileChange, & Cloud::OnChange>(this);
     }
@@ -40,29 +43,55 @@ namespace ZyPlugin::Online::Steam
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-    Bool Cloud::Write(Text Name, ConstSpan<Byte> Content)
+    void Cloud::Write(Text Name, ConstSpan<Byte> Content, AnyRef<Reply> Callback)
     {
-        const SInt32 Size = static_cast<SInt32>(Content.GetSize());
+        using Complete = RemoteStorageFileWriteAsyncComplete;
 
-        return SteamAPI_FileWrite(mStorage, Label(Name).GetData(), Content.GetData(), Size);
+        const UInt32 Size = static_cast<UInt32>(Content.GetSize());
+        const UInt64 Call = SteamAPI_FileWriteAsync(mStorage, Label(Name).GetData(), Content.GetData(), Size);
+
+        ++mWrites;
+
+        mDispatcher.Await<Complete>(Call, [this, Callback = Move(Callback)](ConstPtr<Complete> Answer)
+        {
+            // A group that ended while its writes were on their way closes once the last of them lands.
+            if (--mWrites == 0 && mEnding)
+            {
+                mEnding = false;
+
+                SteamAPI_EndFileWriteBatch(mStorage);
+            }
+            Callback(Answer && Answer->Code == Result::Success);
+        });
     }
 
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-    Bool Cloud::Read(Text Name, Ref<Sequence<Byte>> Content) const
+    void Cloud::Read(Text Name, AnyRef<Loaded> Callback)
     {
-        const Label File(Name);
+        using Complete = RemoteStorageFileReadAsyncComplete;
 
-        if (!SteamAPI_FileExists(mStorage, File.GetData()))
+        const Label  File(Name);
+        const UInt32 Size = static_cast<UInt32>(SteamAPI_GetFileSize(mStorage, File.GetData()));
+        const UInt64 Call = (Size != 0 ? SteamAPI_FileReadAsync(mStorage, File.GetData(), 0, Size) : 0);
+
+        mDispatcher.Await<Complete>(Call, [this, Callback = Move(Callback)](ConstPtr<Complete> Answer)
         {
-            return false;
-        }
+            Sequence<Byte> Content;
 
-        const SInt32 Size = SteamAPI_GetFileSize(mStorage, File.GetData());
+            // The runtime keeps the bytes it read until they are fetched, which it allows only while it answers.
+            if (Answer && Answer->Code == Result::Success)
+            {
+                Content.Resize(Answer->Read);
 
-        Content.Resize(static_cast<UInt>(Size));
-        return SteamAPI_FileRead(mStorage, File.GetData(), Content.GetData(), Size) == Size;
+                if (!SteamAPI_FileReadAsyncComplete(mStorage, Answer->Call, Content.GetData(), Answer->Read))
+                {
+                    Content.Clear();
+                }
+            }
+            Callback(Content);
+        });
     }
 
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
@@ -96,7 +125,7 @@ namespace ZyPlugin::Online::Steam
             const ConstPtr<Char> Name = SteamAPI_GetFileNameAndSize(mStorage, Index, AddressOf(Size));
             const SInt64         Time = SteamAPI_GetFileTimestamp(mStorage, Name);
 
-            mFiles.Append(File { StrConvert(Name), static_cast<UInt32>(Size), Time });
+            mFiles.Append(StrConvert(Name), static_cast<UInt32>(Size), Time);
         }
         return mFiles;
     }
@@ -134,7 +163,15 @@ namespace ZyPlugin::Online::Steam
 
     void Cloud::End()
     {
-        SteamAPI_EndFileWriteBatch(mStorage);
+        // The runtime closes a group at once, so one whose writes are still on their way waits for them.
+        if (mWrites == 0)
+        {
+            SteamAPI_EndFileWriteBatch(mStorage);
+        }
+        else
+        {
+            mEnding = true;
+        }
     }
 
     // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
@@ -153,7 +190,7 @@ namespace ZyPlugin::Online::Steam
 
             const ConstPtr<Char> Name = SteamAPI_GetLocalFileChange(mStorage, Index, AddressOf(Kind), AddressOf(Path));
 
-            mChanges.Append(Change { StrConvert(Name), Kind == kDeleted });
+            mChanges.Append(StrConvert(Name), Kind == kDeleted);
         }
         return mChanges;
     }

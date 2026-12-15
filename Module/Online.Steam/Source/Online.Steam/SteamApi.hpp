@@ -675,6 +675,35 @@ namespace ZyPlugin::Online::Steam
         NetConnectionInfo Info;
     };
 
+    /// \brief Mirrors `RemoteStorageFileWriteAsyncComplete_t`, which says whether a file was written.
+    struct RemoteStorageFileWriteAsyncComplete final
+    {
+        /// The number the runtime knows the callback by.
+        static constexpr SInt32 kCallback = 1331;
+
+        /// The outcome of the request.
+        Result Code = Result::Success;
+    };
+
+    /// \brief Mirrors `RemoteStorageFileReadAsyncComplete_t`, which says the bytes of a file are there to fetch.
+    struct RemoteStorageFileReadAsyncComplete final
+    {
+        /// The number the runtime knows the callback by.
+        static constexpr SInt32 kCallback = 1332;
+
+        /// The call the bytes are fetched by.
+        UInt64 Call   = 0;
+
+        /// The outcome of the request.
+        Result Code   = Result::Success;
+
+        /// The place in the file the bytes start at.
+        UInt32 Offset = 0;
+
+        /// The number of bytes read.
+        UInt32 Read   = 0;
+    };
+
     /// \brief Mirrors `RemoteStorageLocalFileChange_t`, which says the service changed files on this machine.
     struct RemoteStorageLocalFileChange final
     {

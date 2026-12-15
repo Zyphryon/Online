@@ -122,8 +122,9 @@ ZY_STEAM_METHOD(Bool,           ISteamUserStats, GetAchievementAchievedPercent, 
 ZY_STEAM_METHOD(Bool,           ISteamUserStats, GetAchievementProgressLimitsInt32,   (Ptr<ISteamUserStats>, ConstPtr<Char>, Ptr<SInt32>, Ptr<SInt32>))
 ZY_STEAM_METHOD(Bool,           ISteamUserStats, GetAchievementProgressLimitsFloat,   (Ptr<ISteamUserStats>, ConstPtr<Char>, Ptr<Real32>, Ptr<Real32>))
 
-ZY_STEAM_METHOD(Bool,           ISteamRemoteStorage, FileWrite,                (Ptr<ISteamRemoteStorage>, ConstPtr<Char>, ConstPtr<void>, SInt32))
-ZY_STEAM_METHOD(SInt32,         ISteamRemoteStorage, FileRead,                 (Ptr<ISteamRemoteStorage>, ConstPtr<Char>, Ptr<void>, SInt32))
+ZY_STEAM_METHOD(UInt64,         ISteamRemoteStorage, FileWriteAsync,           (Ptr<ISteamRemoteStorage>, ConstPtr<Char>, ConstPtr<void>, UInt32))
+ZY_STEAM_METHOD(UInt64,         ISteamRemoteStorage, FileReadAsync,            (Ptr<ISteamRemoteStorage>, ConstPtr<Char>, UInt32, UInt32))
+ZY_STEAM_METHOD(Bool,           ISteamRemoteStorage, FileReadAsyncComplete,    (Ptr<ISteamRemoteStorage>, UInt64, Ptr<void>, UInt32))
 ZY_STEAM_METHOD(Bool,           ISteamRemoteStorage, FileDelete,               (Ptr<ISteamRemoteStorage>, ConstPtr<Char>))
 ZY_STEAM_METHOD(Bool,           ISteamRemoteStorage, FileExists,               (Ptr<ISteamRemoteStorage>, ConstPtr<Char>))
 ZY_STEAM_METHOD(SInt32,         ISteamRemoteStorage, GetFileSize,              (Ptr<ISteamRemoteStorage>, ConstPtr<Char>))
